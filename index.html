@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A little question</title>
+<style>
+  :root{
+    --ink:#4a1d3a; --muted:#7a5a6c; --pink:#ec4084; --pink-soft:#f9e3ec;
+    --card:#ffffff; --field:#e9b8cf; --panel:#fff0f5;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(155deg,#ffdce8 0%,#fff0f5 45%,#f5dcff 100%);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .card{
+    width:100%;max-width:420px;background:var(--card);border-radius:32px;
+    padding:36px 22px 26px;text-align:center;
+    box-shadow:0 20px 50px rgba(236,64,132,.18);
+  }
+  .page{display:none}
+  .page.active{display:block;animation:pop .35s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.page.active{animation:none}}
+  .heart{font-size:64px;line-height:1;margin-bottom:10px}
+  h1{margin:0 0 14px;font-size:27px}
+  p{margin:0 0 22px;font-size:17px;line-height:1.6;color:var(--muted)}
+  .row{display:flex;gap:14px}
+  button{
+    font:inherit;font-weight:700;font-size:17px;border:0;cursor:pointer;
+    border-radius:999px;padding:16px 18px;transition:transform .12s, filter .12s;
+  }
+  button:hover{filter:brightness(.97)} button:active{transform:scale(.97)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffb3d1;outline-offset:2px}
+  .btn-no{flex:1;background:var(--pink-soft);color:#7a3d62}
+  .btn-yes,.btn-main{flex:1;background:var(--pink);color:#fff}
+  .btn-main{width:100%}
+ button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+  .note{margin:16px 0 0;font-size:13px;color:#8b7a85;line-height:1.5}
+  .status{min-height:1.2em}
+  .panel{background:var(--panel);border-radius:20px;padding:22px 18px;margin-bottom:26px}
+  .panel strong{display:block;color:var(--ink);font-size:17px;line-height:1.6;margin-bottom:14px}
+  .panel p{margin:0}
+  form{text-align:left}
+  label{display:block;font-weight:700;font-size:15px;margin:16px 0 8px}
+  input,select{
+    width:100%;font:inherit;font-size:17px;color:var(--ink);background:#fff;
+    border:1.5px solid var(--field);border-radius:16px;padding:14px 16px;
+  }
+  form .btn-main{margin-top:24px}
+  form .note{text-align:center}
+  .intro{text-align:center;margin-bottom:6px;font-size:16px}
+  .img{width:100%;border-radius:20px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<main class="card">
+  <!-- Page 1: the question -->
+  <section class="page active" id="page-ask">
+    <div class="heart"> <img src="./images/ozaa.webp" alt="" width="200" height="200"></div>
+    <h1>Hey,Oun Zaa</h1>
+    <p>I have a little question for you...<br> Can you be my girlfriend?🥺 </p>
+    <div class="row">
+      <button class="btn-no" id="btn-no">NO </button>
+      <button class="btn-yes" id="btn-yes">Yes</button>
+    </div>
+    <div class="note">No pressure choose whichever answer feels right.</div>
+  </section>
+
+  <!-- Page 2: after NO -->
+  <section class="page" id="page-no">
+    <div class="heart">💗</div>
+    <h1>It's okay oun Zaa</h1>
+    <div class="panel">
+      <strong>Maybe I'm not perfect, but I'd still love to take you on a date. </strong>
+      <p>No pressure. Thank you for being honest with me. </p>
+    </div>
+    <button class="btn-main" id="btn-back">Back </button>
+    <div class="note status" id="status-no"></div>
+  </section>
+
+  <!-- Page 3: after YES -->
+  <section class="page" id="page-yes">
+    <div class="heart">💗</div>
+    <h1>Yay!!🥰💖</h1>
+    <p class="intro">Let's plan our little date. </p>
+    <form id="form-plan">
+      <label for="f-date">What day would you like us to meet? </label>
+      <input type="date" id="f-date" required>
+
+      <label for="f-time">What time? </label>
+      <select id="f-time" required></select>
+
+      <label for="f-food">What would you like to it oun?</label>
+      <select id="f-food" required></select>
+
+      <label for="f-place">Anywhere you want, baby. I'll take you ther. </label>
+      <input type="text" id="f-place" placeholder="Cafe, restaurant, or somewhere? " maxlength="120" required>
+
+      <button type="submit" class="btn-main" id="btn-send">Send</button>
+      <div class="note status" id="status-yes"></div>
+    </form>
+  </section>
+
+  <!-- Page 4: after sending -->
+  <section class="page" id="page-done">
+    <div class="heart"></div>
+    <h1>Your message has been sent to devit!</h1>
+    <div class="panel">
+      <strong>Can't wait to see you. </strong>
+      <p id="summary"></p>
+    </div>
+    <button class="btn-main" id="btn-edit">Change my choices</button>
+  </section>
+
+</main>
+
+<script>
+
+const CONFIG = {
+  BOT_TOKEN: "8143711148:AAFEzTbbJeCWSLo8lDhoPmmGH-vU7o7O5II",
+  CHAT_ID:   "5326633599",
+  PROXY_URL: "",
+  TIMES: ["10:00 AM","12:00 PM","2:00 PM","4:00 PM","5:30 PM","6:00 PM","7:30 PM","9:00 PM"],
+  FOODS: ["Pizza ","Hot pot","Nham you eng ng😋","Steak ","Coffee ","Ice cream ",]
+};
+const $ = id => document.getElementById(id);
+const pages = ["page-ask","page-no","page-yes","page-done"];
+function show(id){
+  pages.forEach(p => $(p).classList.toggle("active", p === id));
+  window.scrollTo(0,0);
+}
+
+function fill(sel, label, items){
+  sel.innerHTML = `<option value="" disabled selected>${label}</option>` +
+    items.map(i => `<option>${i}</option>`).join("");
+}
+fill($("f-time"), "Choose a time", CONFIG.TIMES);
+fill($("f-food"), "Choose your food", CONFIG.FOODS);
+
+/* no past dates */
+const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+$("f-date").min = today.toISOString().slice(0,10);
+
+/* Telegram sender */
+async function notify(text){
+  try{
+    let res;
+    if (CONFIG.PROXY_URL){
+      res = await fetch(CONFIG.PROXY_URL, {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({text})
+      });
+    } else {
+      if (CONFIG.BOT_TOKEN.startsWith("PUT_") || CONFIG.CHAT_ID.startsWith("PUT_")) return false;
+      res = await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/sendMessage`, {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({chat_id: CONFIG.CHAT_ID, text})
+      });
+    }
+    return res.ok;
+  }catch(e){ return false; }
+}
+const stamp = () => new Date().toLocaleString();
+
+/* Page 1 → 2 (NO) */
+$("btn-no").onclick = async () => {
+  show("page-no");
+  $("status-no").textContent = "";
+  const ok = await notify(` She chose NO\n ${stamp()}`);
+  if (!ok) $("status-no").textContent = "Could not notify Telegram. Please try again later.";
+};
+$("btn-back").onclick = () => show("page-ask");
+
+/* Page 1 → 3 (YES) */
+$("btn-yes").onclick = async () => {
+  show("page-yes");
+  $("status-yes").textContent = "";
+  notify(` She chose YES! ...\n ${stamp()}`);
+};
+
+/* Page 3 → 4 (send choices) */
+$("form-plan").addEventListener("submit", async e => {
+  e.preventDefault();
+  const date  = $("f-date").value;
+  const time  = $("f-time").value;
+  const food  = $("f-food").value;
+  const place = $("f-place").value.trim() || "No preference";
+  const btn = $("btn-send");
+  btn.disabled = true; btn.textContent = "Sending...";
+  $("status-yes").textContent = "";
+
+  const msg =
+` DATE PLAN with zaa
+Day: ${date}
+Time: ${time}
+Food: ${food}
+Place: ${place}
+Sent: ${stamp()}`;
+
+  const ok = await notify(msg);
+  btn.disabled = false; btn.textContent = "Send my choices ";
+  if (ok){
+    $("summary").innerHTML =
+     ` ${date} · ${time}<br>${food}<br>${place}`;
+    show("page-done");
+  } else {
+    $("status-yes").textContent = "Could not notify Telegram. Please check your connection and try again.";
+  }
+});
+$("btn-edit").onclick = () => show("page-yes");
+</script>
+</body>
+</html>
